@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مركز رعاية للنساء والتوليد | لوحة مؤشرات الأداء</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <header class="top-header">
+    <div class="header-title">
+      <h1>مركز رعاية للنساء والتوليد</h1>
+      <p>لوحة مؤشرات الأداء المالي والتشغيلي والعيادات — بيانات عام 2026</p>
+    </div>
+    <div class="header-actions">
+      <button id="exportCsvBtn" class="btn btn-primary">تصدير البيانات (CSV)</button>
+      <button id="resetFiltersBtn" class="btn btn-outline">إعادة ضبط الفلاتر</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- الفلاتر التفاعلية -->
+    <section class="filters-bar">
+      <div class="filter-group">
+        <label for="quarterFilter">الربع السنوي</label>
+        <select id="quarterFilter">
+          <option value="all">كل العام (2026)</option>
+          <option value="Q1">الربع الأول (Q1)</option>
+          <option value="Q2">الربع الثاني (Q2)</option>
+          <option value="Q3">الربع الثالث (Q3)</option>
+          <option value="Q4">الربع الرابع (Q4)</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label for="doctorFilter">الطبيبة</label>
+        <select id="doctorFilter">
+          <option value="all">جميع الطبيبات</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label for="serviceFilter">نوع الخدمة</label>
+        <select id="serviceFilter">
+          <option value="all">جميع الخدمات</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label for="paymentFilter">طريقة الدفع</label>
+        <select id="paymentFilter">
+          <option value="all">الكل</option>
+          <option value="كاش">كاش</option>
+          <option value="فيزا">فيزا</option>
+          <option value="تأمين طبي">تأمين طبي</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- بطاقات مؤشرات الأداء الرئيسية -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <span class="kpi-label">إجمالي الإيرادات</span>
+        <strong class="kpi-value" id="kpiRevenue">0 ج.م</strong>
+        <span class="kpi-sub">للزيارات المكتملة</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">إجمالي الزيارات</span>
+        <strong class="kpi-value" id="kpiVisits">0</strong>
+        <span class="kpi-sub" id="kpiCompletedSub">0 مكتملة</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">متوسط الإيراد للزيارة</span>
+        <strong class="kpi-value" id="kpiAvgRev">0 ج.م</strong>
+        <span class="kpi-sub">لكل زيارة مكتملة</span>
+      </div>
+      <div class="kpi-card accent-rose">
+        <span class="kpi-label">نسبة الإلغاء / عدم الحضور</span>
+        <strong class="kpi-value" id="kpiNoShow">0%</strong>
+        <span class="kpi-sub">من إجمالي الحجوزات</span>
+      </div>
+      <div class="kpi-card accent-amber">
+        <span class="kpi-label">متوسط وقت الانتظار</span>
+        <strong class="kpi-value" id="kpiWait">0 دقيقة</strong>
+        <span class="kpi-sub">قبل دخول العيادة</span>
+      </div>
+    </section>
+
+    <!-- القسم الأول: الأداء المالي والخدمات -->
+    <section class="section-block">
+      <h2 class="section-title">1. الأداء المالي والخدمات</h2>
+      <div class="charts-grid two-col-wide">
+        <div class="chart-card">
+          <h3>تطور الإيرادات الشهرية</h3>
+          <div class="canvas-wrap"><canvas id="monthlyRevenueChart"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <h3>توزيع الإيرادات حسب طريقة الدفع</h3>
+          <div class="canvas-wrap"><canvas id="paymentChart"></canvas></div>
+        </div>
+      </div>
+      <div class="charts-grid one-col">
+        <div class="chart-card">
+          <h3>الإيرادات حسب نوع الخدمة</h3>
+          <div class="canvas-wrap"><canvas id="serviceRevenueChart"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- القسم الثاني: العمليات وأداء الطبيبات -->
+    <section class="section-block">
+      <h2 class="section-title">2. العمليات وأداء الطبيبات</h2>
+      <div class="charts-grid two-col">
+        <div class="chart-card">
+          <h3>مقارنة الطبيبات (الإيرادات)</h3>
+          <div class="canvas-wrap"><canvas id="doctorChart"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <h3>خريطة أوقات الذروة (اليوم × الساعة)</h3>
+          <div id="heatmapContainer" class="heatmap-container"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- القسم الثالث: المريضات والولادات -->
+    <section class="section-block">
+      <h2 class="section-title">3. المريضات والولادات</h2>
+      <div class="charts-grid two-col">
+        <div class="chart-card">
+          <h3>المريضات الجدد مقابل المتابعات</h3>
+          <div class="canvas-wrap"><canvas id="patientTypeChart"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <h3>نسبة الولادات (طبيعي مقابل قيصري)</h3>
+          <div class="canvas-wrap"><canvas id="deliveryChart"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- القسم الرابع: سجل الزيارات -->
+    <section class="section-block">
+      <div class="table-header">
+        <h2 class="section-title">4. سجل الزيارات التفصيلي</h2>
+        <input type="text" id="tableSearch" placeholder="ابحث باسم الطبيبة، الخدمة، أو رقم الزيارة..." />
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>رقم الزيارة</th>
+              <th>التاريخ</th>
+              <th>الطبيبة</th>
+              <th>الخدمة</th>
+              <th>نوع المريضة</th>
+              <th>طريقة الدفع</th>
+              <th>الانتظار (د)</th>
+              <th>الحالة</th>
+              <th>السعر (ج.م)</th>
+            </tr>
+          </thead>
+          <tbody id="visitsTableBody"></tbody>
+        </table>
+      </div>
+      <p class="table-note" id="tableCountNote"></p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>تم التصميم والتطوير بواسطة <strong>أسماء السيد</strong> — مشروع تحليل بيانات (بيانات افتراضية للعرض)</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
